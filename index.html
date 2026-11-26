@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consortium – Tutorials</title>
+    <link rel="icon" type="image/svg+xml" href="assets/consortium-symbol.svg">
+
+    <!-- Apply saved / system theme before first paint to avoid a flash -->
+    <script>
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem("tutorials-theme"); } catch (e) { }
+            if (theme !== "light" && theme !== "dark") {
+                theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            }
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ---------- Design tokens ---------- */
+        :root,
+        :root[data-theme="light"] {
+            --bg: #ffffff;
+            --bg-subtle: #f7f7f8;
+            --surface: #ffffff;
+            --surface-hover: #f2f2f3;
+            --border: #e3e3e6;
+            --border-strong: #cfcfd4;
+            --text: #1d1f20;
+            --text-muted: #5f6368;
+            --text-faint: #8a8d93;
+            --accent: #ff6e3e;
+            --blue: #0051c3;
+            --blue-hover: #003d99;
+            --blue-soft: rgba(0, 81, 195, 0.08);
+            --nav-active: #ececee;
+            --mark-bg: rgba(255, 110, 62, 0.22);
+            --shadow: 0 12px 32px rgba(17, 17, 26, 0.12), 0 2px 6px rgba(17, 17, 26, 0.06);
+            --video-bg: #000000;
+            color-scheme: light;
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #000000;
+            --bg-subtle: #0a0a0a;
+            --surface: #0d0d0d;
+            --surface-hover: #1a1a1a;
+            --border: #262626;
+            --border-strong: #3a3a3a;
+            --text: #f5f5f5;
+            --text-muted: #a3a3a3;
+            --text-faint: #737373;
+            --accent: #ff6e3e;
+            --blue: #2d7ff9;
+            --blue-hover: #5a9bff;
+            --blue-soft: rgba(45, 127, 249, 0.12);
+            --nav-active: #1c1c1c;
+            --mark-bg: rgba(255, 110, 62, 0.32);
+            --shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px #262626;
+            --video-bg: #000000;
+            color-scheme: dark;
+        }
+
+        /* ---------- Base ---------- */
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-size: 15px;
+            line-height: 1.5;
+            color: var(--text);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+        }
+
+        svg {
+            flex-shrink: 0;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 2px;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        /* ---------- Layout ---------- */
+        .app {
+            display: grid;
+            grid-template-columns: 300px minmax(0, 1fr);
+            min-height: 100svh;
+        }
+
+        /* ---------- Sidebar ---------- */
+        .sidebar {
+            position: sticky;
+            top: 0;
+            height: 100svh;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+            background: var(--bg);
+            z-index: 20;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            height: 64px;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-link {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .brand-wordmark {
+            display: block;
+            width: 150px;
+            height: auto;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1;
+        }
+
+        /* Search */
+        .search {
+            position: relative;
+            padding: 16px 16px 8px;
+        }
+
+        .search-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            height: 40px;
+            padding: 0 10px 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .search-field:focus-within {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px var(--blue-soft);
+        }
+
+        .search-field input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--text);
+            font: inherit;
+            font-size: 14px;
+        }
+
+        .search-field input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-field input::-webkit-search-cancel-button {
+            display: none;
+        }
+
+        kbd {
+            font-family: inherit;
+            font-size: 11px;
+            padding: 2px 6px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            color: var(--text-faint);
+            background: var(--bg);
+            white-space: nowrap;
+        }
+
+        .search-results {
+            position: absolute;
+            top: calc(100% - 2px);
+            left: 16px;
+            width: min(440px, calc(100vw - 32px));
+            max-height: min(440px, 70svh);
+            overflow-y: auto;
+            padding: 6px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            z-index: 50;
+        }
+
+        .search-results[hidden] {
+            display: none;
+        }
+
+        .search-meta {
+            padding: 6px 10px 8px;
+            font-size: 12px;
+            color: var(--text-faint);
+        }
+
+        .search-result {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            width: 100%;
+            padding: 10px;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .search-result[aria-selected="true"] {
+            background: var(--surface-hover);
+        }
+
+        @media (hover: hover) {
+            .search-result:hover {
+                background: var(--surface-hover);
+            }
+        }
+
+        .search-result-title {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .search-result-part {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-faint);
+        }
+
+        .search-result-snippet {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .search-empty {
+            padding: 16px 10px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        mark {
+            background: var(--mark-bg);
+            color: inherit;
+            border-radius: 3px;
+            padding: 0 1px;
+        }
+
+        /* Nav */
+        .nav {
+            position: relative;
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 16px 16px;
+        }
+
+        .nav-indicator {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            top: 0;
+            height: 0;
+            border-radius: 8px;
+            background: var(--nav-active);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .nav-indicator::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 8px;
+            bottom: 8px;
+            width: 3px;
+            border-radius: 0 3px 3px 0;
+            background: var(--accent);
+        }
+
+        .nav-group-label {
+            margin: 18px 12px 6px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .nav-group-label:first-of-type {
+            margin-top: 8px;
+        }
+
+        .nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .nav-link {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 14.5px;
+            transition: background-color 0.15s;
+        }
+
+        @media (hover: hover) {
+            .nav-link:hover {
+                background: var(--surface-hover);
+            }
+
+            .nav-link.active:hover {
+                background: transparent;
+            }
+        }
+
+        .nav-link svg {
+            color: var(--text-muted);
+        }
+
+        .nav-link.active svg {
+            color: var(--accent);
+        }
+
+        .nav-link .label {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .nav-link .duration {
+            font-size: 12px;
+            color: var(--text-faint);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .sidebar-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            border-top: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* ---------- Main ---------- */
+        .main {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            height: 64px;
+            padding: 0 28px;
+            border-bottom: 1px solid var(--border);
+            background: color-mix(in srgb, var(--bg) 88%, transparent);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            font-size: 15px;
+            color: var(--text-muted);
+        }
+
+        .breadcrumb svg {
+            color: var(--text-faint);
+        }
+
+        .breadcrumb .current {
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 36px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+
+        @media (hover: hover) {
+            .icon-btn:hover {
+                background: var(--surface-hover);
+                border-color: var(--border-strong);
+            }
+        }
+
+        .icon-btn.icon-only {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            justify-content: center;
+        }
+
+        /* Mobile-only header actions + menu */
+        .brand-actions,
+        .nav-backdrop {
+            display: none;
+        }
+
+        .menu-toggle .icon-close,
+        .menu-toggle[aria-expanded="true"] .icon-menu {
+            display: none;
+        }
+
+        .menu-toggle[aria-expanded="true"] .icon-close {
+            display: block;
+        }
+
+        .theme-toggle .icon-sun,
+        :root[data-theme="dark"] .theme-toggle .icon-moon {
+            display: none;
+        }
+
+        :root[data-theme="dark"] .theme-toggle .icon-sun {
+            display: block;
+        }
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            width: 100%;
+            max-width: 1120px;
+            padding: 32px 28px 64px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 6px;
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: var(--text-muted);
+            max-width: 640px;
+        }
+
+        /* Tutorial card */
+        .tutorial {
+            scroll-margin-top: 88px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+            overflow: hidden;
+        }
+
+        .tutorial-head {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 22px 24px;
+        }
+
+        .tutorial-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 1px 9px;
+            border: 1px dashed var(--blue);
+            border-radius: 999px;
+            color: var(--blue);
+            font-size: 12.5px;
+            font-weight: 500;
+        }
+
+        .meta-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .tutorial h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .tutorial-desc {
+            margin: 0;
+            max-width: 760px;
+            color: var(--text-muted);
+        }
+
+        .tutorial-desc strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .checklist {
+            list-style: none;
+            margin: 6px 0 0;
+            padding: 16px 0 0;
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px 28px;
+        }
+
+        .checklist li {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            font-size: 14.5px;
+        }
+
+        .checklist li svg {
+            margin-top: 3px;
+            color: var(--blue);
+        }
+
+        .checklist li span {
+            color: var(--text-muted);
+        }
+
+        .checklist li strong {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .video-wrap {
+            border-top: 1px solid var(--border);
+            background: var(--video-bg);
+        }
+
+        .video-wrap video {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1920 / 1048;
+            background: var(--video-bg);
+        }
+
+        /* ---------- Footer ---------- */
+        .footer {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 18px 28px;
+            border-top: 1px solid var(--border);
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+
+        .footer a {
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            color: var(--text);
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 900px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+
+            /* Let the sidebar's children join the page grid so the header can stick to the page */
+            .sidebar {
+                display: contents;
+            }
+
+            .brand {
+                position: sticky;
+                top: 0;
+                z-index: 40;
+                height: 64px;
+                padding: 0 16px;
+                background: var(--bg);
+            }
+
+            .brand-actions {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-left: auto;
+            }
+
+            .search {
+                padding: 16px 16px 0;
+            }
+
+            /* Tutorials list becomes a drop-down panel under the header */
+            .nav {
+                position: fixed;
+                top: 64px;
+                left: 0;
+                right: 0;
+                z-index: 35;
+                max-height: calc(100svh - 64px);
+                overflow-y: auto;
+                padding: 8px 16px 20px;
+                background: var(--bg);
+                border-bottom: 1px solid var(--border);
+                box-shadow: var(--shadow);
+                visibility: hidden;
+                opacity: 0;
+            }
+
+            .nav.is-open {
+                visibility: visible;
+                opacity: 1;
+            }
+
+            .nav-backdrop {
+                display: block;
+                position: fixed;
+                inset: 64px 0 0;
+                z-index: 30;
+                background: rgba(0, 0, 0, 0.45);
+                visibility: hidden;
+                opacity: 0;
+            }
+
+            .nav-backdrop.is-open {
+                visibility: visible;
+                opacity: 1;
+            }
+
+            .nav-link {
+                padding: 12px;
+                font-size: 15.5px;
+            }
+
+            .sidebar-footer {
+                display: none;
+            }
+
+            /* Header already carries the theme toggle + menu */
+            .topbar {
+                display: none;
+            }
+
+            .content {
+                padding: 24px 16px 48px;
+            }
+
+            .tutorial-head {
+                padding: 18px 16px;
+            }
+
+            .footer {
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .theme-toggle .theme-label {
+                display: none;
+            }
+
+            .search kbd {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Icon sprite -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+        </symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 6 6 6-6 6" />
+        </symbol>
+        <symbol id="i-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="18" rx="1.5" />
+            <path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3" />
+        </symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
+            <circle cx="12" cy="9.5" r="2.5" />
+        </symbol>
+        <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+            <path d="M3.5 10h17M8 3v4M16 3v4" />
+        </symbol>
+        <symbol id="i-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="9" r="5.5" />
+            <path d="m8.5 13.5-1.5 7.5 5-2.5 5 2.5-1.5-7.5" />
+        </symbol>
+        <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 15V4M7.5 8.5 12 4l4.5 4.5" />
+            <path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="m5 12.5 4.5 4.5L19 7.5" />
+        </symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 7.5V12l3 2" />
+        </symbol>
+        <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="m10 9 5 3-5 3V9Z" />
+        </symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path
+                d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" />
+        </symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+        </symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+        </symbol>
+        <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 6l12 12M18 6 6 18" />
+        </symbol>
+        <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19V5M6 11l6-6 6 6" />
+        </symbol>
+    </svg>
+
+    <div class="app">
+        <!-- ============ Sidebar ============ -->
+        <aside class="sidebar">
+            <div class="brand">
+                <a class="brand-link" href="#" id="brand-home" aria-label="Consortium – back to top">
+                    <svg class="brand-wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 169 17" fill="none" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                        <path d="M7.52657 15.4518C6.11236 15.4518 4.88853 15.1458 3.85507 14.5339C2.82161 13.9084 2.02612 13.0449 1.4686 11.9435C0.924673 10.8284 0.65271 9.54341 0.65271 8.08841C0.65271 6.61981 0.924673 5.33479 1.4686 4.23334C2.02612 3.11829 2.82161 2.24801 3.85507 1.62249C4.88853 0.996981 6.11236 0.684224 7.52657 0.684224C9.21274 0.684224 10.5861 1.09897 11.6468 1.92845C12.7075 2.74434 13.3806 3.89338 13.6661 5.37558H11.1777C11.0009 4.54609 10.5997 3.89338 9.97423 3.41745C9.36232 2.94151 8.53963 2.70355 7.50617 2.70355C6.5679 2.70355 5.75881 2.92112 5.0789 3.35626C4.399 3.7778 3.86867 4.39651 3.48792 5.2124C3.12077 6.01469 2.9372 6.97336 2.9372 8.08841C2.9372 9.20345 3.12077 10.1621 3.48792 10.9644C3.86867 11.7531 4.399 12.365 5.0789 12.8002C5.75881 13.2353 6.5679 13.4529 7.50617 13.4529C8.53963 13.4529 9.36232 13.2217 9.97423 12.7594C10.5861 12.297 10.9941 11.6375 11.1981 10.7808H13.6865C13.401 12.263 12.7211 13.4121 11.6468 14.228C10.5861 15.0439 9.21274 15.4518 7.52657 15.4518Z" fill="currentColor"/>
+                        <path d="M26.2695 15.4518C24.8553 15.4518 23.6179 15.139 22.5572 14.5135C21.4965 13.888 20.6671 13.0245 20.0687 11.9231C19.4704 10.8216 19.1713 9.53661 19.1713 8.06801C19.1713 6.61301 19.4636 5.33479 20.0483 4.23334C20.6467 3.11829 21.4761 2.24801 22.5368 1.62249C23.6111 0.996981 24.8553 0.684224 26.2695 0.684224C27.6973 0.684224 28.9415 0.996981 30.0022 1.62249C31.0628 2.24801 31.8855 3.11829 32.4702 4.23334C33.0686 5.33479 33.3677 6.61301 33.3677 8.06801C33.3677 9.53661 33.0686 10.8216 32.4702 11.9231C31.8855 13.0245 31.0628 13.888 30.0022 14.5135C28.9415 15.139 27.6973 15.4518 26.2695 15.4518ZM26.2695 13.4529C27.2486 13.4529 28.0916 13.2421 28.7987 12.8206C29.5194 12.3854 30.077 11.7667 30.4713 10.9644C30.8793 10.1485 31.0832 9.18306 31.0832 8.06801C31.0832 6.95296 30.8793 5.99429 30.4713 5.192C30.077 4.38972 29.5194 3.7778 28.7987 3.35626C28.0916 2.92112 27.2486 2.70355 26.2695 2.70355C25.3176 2.70355 24.4745 2.92112 23.7402 3.35626C23.0195 3.7778 22.4552 4.38972 22.0473 5.192C21.6529 5.99429 21.4558 6.95296 21.4558 8.06801C21.4558 9.18306 21.6529 10.1485 22.0473 10.9644C22.4552 11.7667 23.0195 12.3854 23.7402 12.8206C24.4745 13.2421 25.3176 13.4529 26.2695 13.4529Z" fill="currentColor"/>
+                        <path d="M39.4092 15.207V0.928989H41.6529L48.7307 11.5559V0.928989H50.9744V15.207H48.7307L41.6529 4.60049V15.207H39.4092Z" fill="currentColor"/>
+                        <path d="M62.4805 15.4518C61.787 15.4518 61.1139 15.3634 60.4611 15.1866C59.8084 14.9963 59.2169 14.7039 58.6866 14.3096C58.1563 13.9152 57.7211 13.4121 57.3812 12.8002C57.0412 12.1882 56.8372 11.4607 56.7693 10.6177H58.8906C58.9857 11.3248 59.2101 11.8959 59.5637 12.331C59.9172 12.7526 60.3524 13.0585 60.8691 13.2489C61.3858 13.4257 61.9297 13.5141 62.5009 13.5141C63.072 13.5141 63.5887 13.4325 64.0511 13.2693C64.5134 13.0925 64.8805 12.8342 65.1525 12.4942C65.4245 12.1407 65.5604 11.7055 65.5604 11.1888C65.5604 10.7128 65.4245 10.2913 65.1525 9.92416C64.8941 9.55701 64.3706 9.30544 63.5819 9.16946L60.9303 8.67993C59.8424 8.47595 58.9722 8.02722 58.3194 7.33371C57.6667 6.64021 57.3404 5.81752 57.3404 4.86565C57.3404 3.98177 57.5647 3.23387 58.0135 2.62196C58.4758 1.99644 59.0809 1.52051 59.8288 1.19415C60.5903 0.8542 61.4198 0.684224 62.3173 0.684224C63.2556 0.684224 64.0918 0.847401 64.8261 1.17376C65.574 1.50011 66.1792 1.98964 66.6415 2.64235C67.1174 3.28147 67.403 4.10415 67.4982 5.11042H65.3361C65.2545 4.4985 65.0709 4.00897 64.7854 3.64182C64.4998 3.27467 64.1462 3.0095 63.7247 2.84633C63.3032 2.68315 62.8408 2.60156 62.3377 2.60156C61.8754 2.60156 61.4198 2.67635 60.9711 2.82593C60.5223 2.97551 60.1552 3.21348 59.8696 3.53983C59.5977 3.85259 59.4617 4.26733 59.4617 4.78406C59.4617 5.26 59.6385 5.67474 59.992 6.02829C60.3456 6.36824 60.8623 6.59941 61.5422 6.7218L64.0103 7.19093C65.1933 7.4085 66.1044 7.83684 66.7435 8.47595C67.3962 9.11507 67.7226 9.99895 67.7226 11.1276C67.7226 11.8483 67.573 12.4806 67.2738 13.0245C66.9747 13.5549 66.5735 14.0036 66.0704 14.3707C65.5672 14.7243 65.0029 14.9963 64.3774 15.1866C63.7655 15.3634 63.1332 15.4518 62.4805 15.4518Z" fill="currentColor"/>
+                        <path d="M96.5334 15.207V0.928989H102.347C103.475 0.928989 104.407 1.11936 105.141 1.50011C105.875 1.88086 106.419 2.39759 106.773 3.0503C107.126 3.68941 107.303 4.42371 107.303 5.2532C107.303 5.9467 107.147 6.58581 106.834 7.17053C106.535 7.74165 106.1 8.21759 105.529 8.59834C106.127 8.93829 106.569 9.40063 106.854 9.98535C107.154 10.5701 107.317 11.25 107.344 12.0251L107.507 15.207H105.325L105.121 12.1271C105.093 11.5287 104.985 11.0392 104.794 10.6585C104.617 10.2777 104.332 9.99895 103.938 9.82217C103.543 9.64539 102.999 9.55701 102.306 9.55701H98.7771V15.207H96.5334ZM98.7771 7.74165H102.204C103.183 7.74165 103.897 7.51049 104.346 7.04815C104.794 6.58581 105.019 5.9875 105.019 5.2532C105.019 4.4781 104.794 3.87299 104.346 3.43785C103.91 2.98911 103.19 2.76474 102.183 2.76474H98.7771V7.74165Z" fill="currentColor"/>
+                        <path d="M115.578 15.207V2.74434H111.356V0.928989H122.024V2.74434H117.822V15.207H115.578Z" fill="currentColor"/>
+                        <path d="M127.048 15.207V0.928989H129.292V15.207H127.048Z" fill="currentColor"/>
+                        <path d="M140.681 15.4518C139.661 15.4518 138.736 15.2546 137.907 14.8603C137.091 14.4523 136.438 13.8336 135.949 13.0041C135.459 12.161 135.215 11.1004 135.215 9.82217V0.928989H137.458V9.84257C137.458 11.0664 137.751 11.9707 138.335 12.5554C138.934 13.1265 139.729 13.4121 140.722 13.4121C141.728 13.4121 142.524 13.1265 143.108 12.5554C143.693 11.9707 143.985 11.0664 143.985 9.84257V0.928989H146.229V9.82217C146.229 11.1004 145.977 12.161 145.474 13.0041C144.985 13.8336 144.318 14.4523 143.475 14.8603C142.632 15.2546 141.701 15.4518 140.681 15.4518Z" fill="currentColor"/>
+                        <path d="M151.785 15.207V0.928989H154.457L159.801 13.2897L158.802 13.3917L164.126 0.928989H166.777V15.207H164.534V2.88712L165.309 3.29506L160.169 15.207H158.414L153.254 3.29506L154.029 2.88712V15.207H151.785Z" fill="currentColor"/>
+                        <rect x="77.7002" width="8.9968" height="2.99734" fill="currentColor"/>
+                        <rect x="90.8486" y="3.70312" width="9.15922" height="3.00309" transform="rotate(90 90.8486 3.70312)" fill="currentColor"/>
+                        <rect x="76.3301" y="3.70312" width="9.15922" height="2.96767" transform="rotate(90 76.3301 3.70312)" fill="currentColor"/>
+                        <rect x="77.7002" y="13.7656" width="8.9968" height="2.79456" fill="currentColor"/>
+                        </svg>
+                    <span class="brand-sub">Website tutorials</span>
+                </a>
+                <div class="brand-actions">
+                    <button class="icon-btn icon-only theme-toggle" type="button" aria-label="Toggle light / dark mode">
+                        <svg class="icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon" /></svg>
+                        <svg class="icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun" /></svg>
+                    </button>
+                    <button class="icon-btn icon-only menu-toggle" id="menu-toggle" type="button"
+                        aria-label="Open tutorials menu" aria-expanded="false" aria-controls="tutorial-nav">
+                        <svg class="icon-menu" width="18" height="18" aria-hidden="true"><use href="#i-menu" /></svg>
+                        <svg class="icon-close" width="18" height="18" aria-hidden="true"><use href="#i-close" /></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="search" role="search">
+                <label class="visually-hidden" for="search-input">Search tutorials</label>
+                <div class="search-field">
+                    <svg width="16" height="16" aria-hidden="true"><use href="#i-search" /></svg>
+                    <input id="search-input" type="search" placeholder="Quick search..." autocomplete="off"
+                        spellcheck="false" role="combobox" aria-expanded="false" aria-controls="search-results"
+                        aria-autocomplete="list">
+                    <kbd id="search-kbd">⌘K</kbd>
+                </div>
+                <div class="search-results" id="search-results" role="listbox" hidden></div>
+            </div>
+
+            <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
+            <nav class="nav" id="tutorial-nav" aria-label="Tutorials">
+                <span class="nav-indicator" aria-hidden="true"></span>
+
+                <div class="nav-group-label">Works</div>
+                <ul>
+                    <li>
+                        <a class="nav-link" href="#video-1">
+                            <svg width="18" height="18" aria-hidden="true"><use href="#i-building" /></svg>
+                            <span class="label">Add &amp; edit a Work</span>
+                            <span class="duration">3:45</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link" href="#video-2">
+                            <svg width="18" height="18" aria-hidden="true"><use href="#i-pin" /></svg>
+                            <span class="label">Buildings &amp; map pins</span>
+                            <span class="duration">3:07</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-group-label">Timeline</div>
+                <ul>
+                    <li>
+                        <a class="nav-link" href="#video-3">
+                            <svg width="18" height="18" aria-hidden="true"><use href="#i-calendar" /></svg>
+                            <span class="label">Timeline years</span>
+                            <span class="duration">3:49</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link" href="#video-4">
+                            <svg width="18" height="18" aria-hidden="true"><use href="#i-award" /></svg>
+                            <span class="label">Achievements</span>
+                            <span class="duration">4:02</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-group-label">Publishing</div>
+                <ul>
+                    <li>
+                        <a class="nav-link" href="#video-5">
+                            <svg width="18" height="18" aria-hidden="true"><use href="#i-upload" /></svg>
+                            <span class="label">Publishing notes</span>
+                            <span class="duration">4:08</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span>5 tutorials</span>
+                <span>≈ 19 min</span>
+            </div>
+        </aside>
+
+        <!-- ============ Main ============ -->
+        <div class="main">
+            <header class="topbar">
+                <div class="breadcrumb">
+                    <span>Tutorials</span>
+                    <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron" /></svg>
+                    <span class="current" id="breadcrumb-current">Works</span>
+                </div>
+                <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light / dark mode">
+                    <svg class="icon-moon" width="16" height="16" aria-hidden="true"><use href="#i-moon" /></svg>
+                    <svg class="icon-sun" width="16" height="16" aria-hidden="true"><use href="#i-sun" /></svg>
+                    <span class="theme-label" id="theme-label">Dark mode</span>
+                </button>
+            </header>
+
+            <main class="content">
+                <div class="page-header">
+                    <h1>Managing the Consortium website</h1>
+                    <p>Short video walkthroughs of the Webflow CMS: adding projects and buildings, building the About
+                        page timeline, and publishing your changes.</p>
+                </div>
+
+                <!-- Part 1 -->
+                <section class="tutorial" id="video-1" data-group="Works" data-short="Add &amp; edit a Work">
+                    <div class="tutorial-head">
+                        <div class="tutorial-meta">
+                            <span class="badge">Part 1</span>
+                            <span class="meta-item"><svg width="14" height="14" aria-hidden="true"><use href="#i-clock" /></svg>3:45</span>
+                            <span class="meta-item"><svg width="14" height="14" aria-hidden="true"><use href="#i-building" /></svg>Works</span>
+                        </div>
+                        <h2>Works 1 – Add and edit a Work (project)</h2>
+                        <p class="tutorial-desc">How a project on the <strong>Projects</strong> page maps to an item in
+                            the <strong>Works</strong> CMS collection, and how to fill in its fields.</p>
+                        <ul class="checklist">
+                            <li><svg width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg><span><strong>Thumbnail</strong> and <strong>Main Work Image</strong></span></li>
+                            <li><svg width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg><span><strong>Work Category</strong> – used by the Projects page filter and map</span></li>
+                            <li><svg width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg><span><strong>Location</strong>, <strong>Project Images</strong>, <strong>Project Date</strong></span></li>
+                            <li><svg width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg><span>Linking the related <strong>Buildings</strong></span></li>
+                        </ul>
+                    </div>
+                    <div class="video-wrap">
+                        <video controls preload="metadata">
+                            <source src="video-tutorials/works-1.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </section>
+
+                <!-- Part 2 -->
+                <section class="tutorial" id="video-2" data-group="Works" data-short="Buildings &amp; map pins">
+                    <div class="tutorial-head">
+                        <div class="tutorial-meta">
+                            <span class="badge">Part 2</span>
+                            <span class="meta-item"><svg width="14" height="14" aria-hidden="true"><use href="#i-clock" /></svg>3:07</span>
+                            <span class="meta-item"><svg width="14" height="14" aria-hidden="true"><use href="#i-building" /></svg>Works</span>
+                        </div>
+                        <h2>Works 2 – Buildings, map pins and display order</h2>
+                        <p class="tutorial-desc">Adding items to the <strong>Buildings</strong> collection and
+                            controlling how a Work shows up on the Projects map and grid.</p>
+                        <ul class="checklist">
+                            <li><svg width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg><span>Creating a new <strong>Building</strong> (name, size, location)</span></li>
+                            <li><svg width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg><span><strong>Latitude / Longitude</strong> – in Google Maps, right-click the spot and copy the first number (latitude) and second number (longitude). US longitudes are negative. Leave empty to keep the item off the map.</span></li>
+                            <li><svg width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg><span><strong>Thumbnail image visible in Grid List</strong> toggle</span></li>
+                            <li><svg width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg><span><strong>Display Index</strong> – priority in Work lists (smallest to largest)</span></li>
+                        </ul>
+                    </div>
+                    <div class="video-wrap">
+                        <video controls preload="metadata">
+                            <source src="video-tutorials/works-2.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </section>
+
+                <!-- Part 3 -->
+                <section class="tutorial" id="video-3" data-group="Timeline" data-short="Timeline years">
+                    <div class="tutorial-head">
+                        <div class="tutorial-meta">
+                            <span class="badge">Part 3</span>
+                            <span class="meta-item"><svg width="14" height="14" aria-hidden="true"><use href="#i-clock" /></svg>3:49</span>
+                            <span class="meta-item"><svg width="14" height="14" aria-hidden="true"><use href="#i-calendar" /></svg>Timeline</span>
+                        </div>
+                        <h2>Timeline 1 – Timeline years on the About page</h2>
+                        <p class="tutorial-desc">How the timeline on the <strong>About</strong> page is built from the
+                            <strong>Timeline Achievements</strong> collection: each item is a year, and the
+                            Achievements field picks which achievements appear under that year.</p>
+                    </div>
+                    <div class="video-wrap">
+                        <video controls preload="metadata">
+                            <source src="video-tutorials/timeline-1.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </section>
+
+                <!-- Part 4 -->
+                <section class="tutorial" id="video-4" data-group="Timeline" data-short="Achievements">
+                    <div class="tutorial-head">
+                        <div class="tutorial-meta">
+                            <span class="badge">Part 4</span>
+                            <span class="meta-item"><svg width="14" height="14" aria-hidden="true"><use href="#i-clock" /></svg>4:02</span>
+                            <span class="meta-item"><svg width="14" height="14" aria-hidden="true"><use href="#i-calendar" /></svg>Timeline</span>
+                        </div>
+                        <h2>Timeline 2 – Add and edit Achievements</h2>
+                        <p class="tutorial-desc">Creating and editing items in the <strong>Achievements</strong>
+                            collection.</p>
+                        <ul class="checklist">
+                            <li><svg width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg><span><strong>Name</strong>, <strong>Short Description</strong> and <strong>Image</strong></span></li>
+                            <li><svg width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg><span><strong>Year</strong></span></li>
+                            <li><svg width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg><span><strong>Is a mock event</strong> (1 = yes, 0 = no)</span></li>
+                            <li><svg width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg><span>Attaching the achievement to its year in <strong>Timeline Achievements</strong></span></li>
+                        </ul>
+                    </div>
+                    <div class="video-wrap">
+                        <video controls preload="metadata">
+                            <source src="video-tutorials/timeline-2.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </section>
+
+                <!-- Part 5 -->
+                <section class="tutorial" id="video-5" data-group="Publishing" data-short="Publishing notes">
+                    <div class="tutorial-head">
+                        <div class="tutorial-meta">
+                            <span class="badge">Part 5</span>
+                            <span class="meta-item"><svg width="14" height="14" aria-hidden="true"><use href="#i-clock" /></svg>4:08</span>
+                            <span class="meta-item"><svg width="14" height="14" aria-hidden="true"><use href="#i-upload" /></svg>Publishing</span>
+                        </div>
+                        <h2>Publishing Notes</h2>
+                        <p class="tutorial-desc">How to publish CMS changes and site updates so they go live, and what
+                            to check before publishing.</p>
+                    </div>
+                    <div class="video-wrap">
+                        <video controls preload="metadata">
+                            <source src="video-tutorials/publishing-notes.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="footer">
+                <span>© 2026 Consortium · Website tutorials</span>
+                <a href="#" id="back-to-top" class="meta-item">
+                    <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-up" /></svg>Back to top
+                </a>
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
+        integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt"
+        crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"
+        integrity="sha384-RVPQwTb0fPz9kI8s5GwAq1Qioto9fnEQt1aKGSQSm8xV6+DIdBSgcCShoHqfKnhv"
+        crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"
+        integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d"
+        crossorigin="anonymous"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const root = document.documentElement;
+            const videos = document.querySelectorAll("video");
+            const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+            const nav = document.querySelector(".nav");
+            const indicator = document.querySelector(".nav-indicator");
+            const breadcrumb = document.getElementById("breadcrumb-current");
+            const hasGsap = typeof window.gsap !== "undefined";
+            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            let isNavScrolling = false;
+
+            if (hasGsap) gsap.registerPlugin(ScrollToPlugin, ScrollTrigger);
+
+            /* ---------- Theme ---------- */
+            const themeBtns = document.querySelectorAll(".theme-toggle");
+            const themeLabel = document.getElementById("theme-label");
+
+            function applyTheme(theme, persist) {
+                root.setAttribute("data-theme", theme);
+                themeLabel.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+                if (persist) {
+                    try { localStorage.setItem("tutorials-theme", theme); } catch (e) { }
+                }
+            }
+
+            applyTheme(root.getAttribute("data-theme") || "light", false);
+
+            themeBtns.forEach((btn) => btn.addEventListener("click", () => {
+                applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark", true);
+            }));
+
+            /* ---------- Mobile menu ---------- */
+            const mobileMQ = window.matchMedia("(max-width: 900px)");
+            const menuBtn = document.getElementById("menu-toggle");
+            const backdrop = document.getElementById("nav-backdrop");
+            let menuOpen = false;
+
+            function setMenu(open) {
+                if (open === menuOpen) return;
+                menuOpen = open;
+                menuBtn.setAttribute("aria-expanded", String(open));
+                menuBtn.setAttribute("aria-label", open ? "Close tutorials menu" : "Open tutorials menu");
+
+                if (!hasGsap || reduceMotion) {
+                    nav.classList.toggle("is-open", open);
+                    backdrop.classList.toggle("is-open", open);
+                    return;
+                }
+                if (open) {
+                    nav.classList.add("is-open");
+                    backdrop.classList.add("is-open");
+                    gsap.fromTo(nav, { autoAlpha: 0, y: -12 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: "power3.out", overwrite: true });
+                    gsap.fromTo(backdrop, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, overwrite: true });
+                    gsap.fromTo(nav.querySelectorAll(".nav-group-label, .nav-link"),
+                        { autoAlpha: 0, y: -6 },
+                        { autoAlpha: 1, y: 0, duration: 0.25, stagger: 0.025, ease: "power2.out", overwrite: true });
+                } else {
+                    gsap.to(nav, {
+                        autoAlpha: 0, y: -12, duration: 0.2, ease: "power2.in", overwrite: true,
+                        onComplete: () => nav.classList.remove("is-open"),
+                    });
+                    gsap.to(backdrop, {
+                        autoAlpha: 0, duration: 0.2, overwrite: true,
+                        onComplete: () => backdrop.classList.remove("is-open"),
+                    });
+                }
+            }
+
+            menuBtn.addEventListener("click", () => setMenu(!menuOpen));
+            backdrop.addEventListener("click", () => setMenu(false));
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && menuOpen) {
+                    setMenu(false);
+                    menuBtn.focus();
+                }
+            });
+
+            // Leaving the mobile layout: close the menu and drop any inline animation styles
+            mobileMQ.addEventListener("change", () => {
+                menuOpen = false;
+                menuBtn.setAttribute("aria-expanded", "false");
+                nav.classList.remove("is-open");
+                backdrop.classList.remove("is-open");
+                if (hasGsap) {
+                    gsap.killTweensOf([nav, backdrop]);
+                    gsap.set([nav, backdrop, ...nav.querySelectorAll(".nav-group-label, .nav-link")], { clearProps: "opacity,visibility,transform" });
+                }
+                const current = navLinks.find((a) => a.classList.contains("active"));
+                if (current) setActive(current, false);
+            });
+
+            // Follow the system setting until the user picks a theme explicitly
+            window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+                let saved = null;
+                try { saved = localStorage.getItem("tutorials-theme"); } catch (err) { }
+                if (!saved) applyTheme(e.matches ? "dark" : "light", false);
+            });
+
+            /* ---------- Videos: only one plays at a time ---------- */
+            function pauseAll(except) {
+                videos.forEach((v) => { if (v !== except && !v.paused) v.pause(); });
+            }
+            videos.forEach((v) => v.addEventListener("play", () => pauseAll(v)));
+
+            /* ---------- Active nav state ---------- */
+            function setActive(link, animate = true) {
+                navLinks.forEach((a) => {
+                    const on = a === link;
+                    a.classList.toggle("active", on);
+                    if (on) a.setAttribute("aria-current", "true");
+                    else a.removeAttribute("aria-current");
+                });
+                if (!link) return;
+
+                const section = document.querySelector(link.getAttribute("href"));
+                if (section) breadcrumb.textContent = `${section.dataset.group} · ${section.dataset.short}`;
+
+                const props = { y: link.offsetTop, height: link.offsetHeight, opacity: 1 };
+                if (hasGsap && animate && !reduceMotion) {
+                    gsap.to(indicator, { ...props, duration: 0.45, ease: "power3.out" });
+                } else if (hasGsap) {
+                    gsap.set(indicator, props);
+                } else {
+                    indicator.style.cssText = `opacity:1;height:${props.height}px;transform:translateY(${props.y}px)`;
+                }
+            }
+
+            function goTo(section) {
+                const link = navLinks.find((a) => a.getAttribute("href") === `#${section.id}`);
+                pauseAll();
+                setActive(link);
+                history.replaceState(null, "", `#${section.id}`);
+
+                if (!hasGsap) {
+                    section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+                    return;
+                }
+                isNavScrolling = true;
+                const header = mobileMQ.matches ? document.querySelector(".brand") : document.querySelector(".topbar");
+                gsap.to(window, {
+                    scrollTo: { y: section, offsetY: header.offsetHeight + 20, autoKill: true },
+                    duration: reduceMotion ? 0 : 1,
+                    ease: "power3.inOut",
+                    overwrite: true,
+                    onComplete: () => { isNavScrolling = false; },
+                    onInterrupt: () => { isNavScrolling = false; },
+                });
+            }
+
+            navLinks.forEach((link) => {
+                link.addEventListener("click", (e) => {
+                    const section = document.querySelector(link.getAttribute("href"));
+                    if (!section) return;
+                    e.preventDefault();
+                    setMenu(false);
+                    goTo(section);
+                });
+            });
+
+            document.getElementById("brand-home").addEventListener("click", (e) => {
+                e.preventDefault();
+                document.getElementById("back-to-top").click();
+            });
+
+            document.getElementById("back-to-top").addEventListener("click", (e) => {
+                e.preventDefault();
+                if (hasGsap) {
+                    gsap.to(window, { scrollTo: 0, duration: reduceMotion ? 0 : 0.8, ease: "power3.inOut" });
+                } else {
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+            });
+
+            // Keep the active link in sync while scrolling manually
+            if (hasGsap) {
+                navLinks.forEach((link) => {
+                    const section = document.querySelector(link.getAttribute("href"));
+                    if (!section) return;
+                    ScrollTrigger.create({
+                        trigger: section,
+                        start: "top 40%",
+                        end: "bottom 40%",
+                        onToggle: (self) => { if (self.isActive && !isNavScrolling) setActive(link); },
+                    });
+                });
+                window.addEventListener("load", () => ScrollTrigger.refresh());
+            }
+
+            const initial = navLinks.find((a) => a.getAttribute("href") === location.hash) || navLinks[0];
+            setActive(initial, false);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => {
+                    const current = navLinks.find((a) => a.classList.contains("active"));
+                    if (current) setActive(current, false);
+                });
+            }
+
+            /* ---------- Search ---------- */
+            const input = document.getElementById("search-input");
+            const results = document.getElementById("search-results");
+            const kbd = document.getElementById("search-kbd");
+            const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+            kbd.textContent = isMac ? "⌘K" : "Ctrl K";
+
+            // Normalise one char at a time so indexes in the normalised text match the original
+            function norm(str) {
+                let out = "";
+                for (const ch of str) {
+                    const n = ch.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+                    out += n.charAt(0) || ch;
+                }
+                return out;
+            }
+
+            function clean(text) {
+                return text.replace(/\s+/g, " ").trim();
+            }
+
+            // Build the index from the words on the page
+            const index = Array.from(document.querySelectorAll(".tutorial")).map((section) => {
+                const fields = [];
+                const add = (el, weight, kind) => {
+                    if (!el) return;
+                    const text = clean(el.textContent);
+                    if (text) fields.push({ text, norm: norm(text), weight, kind });
+                };
+                add(section.querySelector("h2"), 5, "title");
+                add(section.querySelector(".badge"), 2, "meta");
+                fields.push({ text: section.dataset.group, norm: norm(section.dataset.group), weight: 2, kind: "meta" });
+                add(section.querySelector(".tutorial-desc"), 2, "body");
+                section.querySelectorAll(".checklist li").forEach((li) => add(li, 1.5, "body"));
+                return {
+                    section,
+                    title: clean(section.querySelector("h2").textContent),
+                    part: clean(section.querySelector(".badge").textContent),
+                    fields,
+                };
+            });
+
+            // Append text to a parent, wrapping every query term occurrence in <mark>
+            function appendHighlighted(parent, text, terms) {
+                const n = norm(text);
+                const ranges = [];
+                terms.forEach((t) => {
+                    let i = n.indexOf(t);
+                    while (i !== -1) {
+                        ranges.push([i, i + t.length]);
+                        i = n.indexOf(t, i + t.length);
+                    }
+                });
+                ranges.sort((a, b) => a[0] - b[0]);
+                const merged = [];
+                ranges.forEach((r) => {
+                    const last = merged[merged.length - 1];
+                    if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]);
+                    else merged.push(r.slice());
+                });
+                let pos = 0;
+                merged.forEach(([s, e]) => {
+                    if (s > pos) parent.appendChild(document.createTextNode(text.slice(pos, s)));
+                    const m = document.createElement("mark");
+                    m.textContent = text.slice(s, e);
+                    parent.appendChild(m);
+                    pos = e;
+                });
+                if (pos < text.length) parent.appendChild(document.createTextNode(text.slice(pos)));
+            }
+
+            function snippetFor(entry, terms) {
+                const body = entry.fields.filter((f) => f.kind === "body");
+                const hit = body.find((f) => terms.some((t) => f.norm.includes(t))) || body[0];
+                if (!hit) return "";
+                const first = Math.min(...terms.map((t) => hit.norm.indexOf(t)).filter((i) => i >= 0), Infinity);
+                if (!isFinite(first) || hit.text.length <= 110) return hit.text;
+                const start = Math.max(0, first - 40);
+                const end = Math.min(hit.text.length, start + 110);
+                return (start > 0 ? "…" : "") + hit.text.slice(start, end) + (end < hit.text.length ? "…" : "");
+            }
+
+            let current = [];
+            let selected = -1;
+
+            function search(query) {
+                const terms = norm(query).split(/\s+/).filter(Boolean);
+                if (!terms.length) return { terms, hits: [] };
+                const hits = index
+                    .map((entry) => {
+                        let score = 0;
+                        for (const t of terms) {
+                            let termScore = 0;
+                            entry.fields.forEach((f) => {
+                                if (f.norm.includes(t)) {
+                                    termScore += f.weight;
+                                    if (new RegExp(`(^|[^a-z0-9])${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(f.norm)) {
+                                        termScore += f.weight * 0.5; // bonus for matching at a word start
+                                    }
+                                }
+                            });
+                            if (!termScore) return null; // every term must match somewhere
+                            score += termScore;
+                        }
+                        return { entry, score };
+                    })
+                    .filter(Boolean)
+                    .sort((a, b) => b.score - a.score);
+                return { terms, hits };
+            }
+
+            function render() {
+                const query = input.value.trim();
+                results.textContent = "";
+                selected = -1;
+
+                if (!query) {
+                    closeResults();
+                    return;
+                }
+
+                const { terms, hits } = search(query);
+                current = hits;
+
+                if (!hits.length) {
+                    const empty = document.createElement("div");
+                    empty.className = "search-empty";
+                    empty.textContent = `No tutorials match “${query}”.`;
+                    results.appendChild(empty);
+                } else {
+                    const meta = document.createElement("div");
+                    meta.className = "search-meta";
+                    meta.textContent = `${hits.length} result${hits.length === 1 ? "" : "s"}`;
+                    results.appendChild(meta);
+
+                    hits.forEach(({ entry }, i) => {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "search-result";
+                        btn.id = `search-opt-${i}`;
+                        btn.setAttribute("role", "option");
+                        btn.setAttribute("aria-selected", "false");
+
+                        const part = document.createElement("span");
+                        part.className = "search-result-part";
+                        part.textContent = `${entry.part} · ${entry.section.dataset.group}`;
+
+                        const title = document.createElement("span");
+                        title.className = "search-result-title";
+                        appendHighlighted(title, entry.title, terms);
+
+                        btn.append(part, title);
+
+                        const snip = snippetFor(entry, terms);
+                        if (snip) {
+                            const s = document.createElement("span");
+                            s.className = "search-result-snippet";
+                            appendHighlighted(s, snip, terms);
+                            btn.appendChild(s);
+                        }
+
+                        btn.addEventListener("mousedown", (e) => e.preventDefault()); // keep focus in input
+                        btn.addEventListener("click", () => choose(i));
+                        results.appendChild(btn);
+                    });
+                    select(0);
+                }
+
+                results.hidden = false;
+                input.setAttribute("aria-expanded", "true");
+            }
+
+            function select(i) {
+                const opts = results.querySelectorAll(".search-result");
+                if (!opts.length) return;
+                selected = (i + opts.length) % opts.length;
+                opts.forEach((o, idx) => o.setAttribute("aria-selected", idx === selected ? "true" : "false"));
+                input.setAttribute("aria-activedescendant", opts[selected].id);
+                opts[selected].scrollIntoView({ block: "nearest" });
+            }
+
+            function choose(i) {
+                const hit = current[i];
+                if (!hit) return;
+                closeResults();
+                input.blur();
+                goTo(hit.entry.section);
+            }
+
+            function closeResults() {
+                results.hidden = true;
+                input.setAttribute("aria-expanded", "false");
+                input.removeAttribute("aria-activedescendant");
+            }
+
+            input.addEventListener("input", render);
+            input.addEventListener("focus", () => { if (input.value.trim()) render(); });
+            input.addEventListener("blur", () => setTimeout(closeResults, 120));
+
+            input.addEventListener("keydown", (e) => {
+                if (e.key === "ArrowDown") { e.preventDefault(); select(selected + 1); }
+                else if (e.key === "ArrowUp") { e.preventDefault(); select(selected - 1); }
+                else if (e.key === "Enter") { e.preventDefault(); if (selected >= 0) choose(selected); }
+                else if (e.key === "Escape") {
+                    if (input.value) { input.value = ""; closeResults(); }
+                    else input.blur();
+                }
+            });
+
+            // ⌘K / Ctrl+K or "/" focuses the search
+            document.addEventListener("keydown", (e) => {
+                const typing = /input|textarea|select/i.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
+                if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+                    e.preventDefault();
+                    input.focus();
+                    input.select();
+                } else if (e.key === "/" && !typing) {
+                    e.preventDefault();
+                    input.focus();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

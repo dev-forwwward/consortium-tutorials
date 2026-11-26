@@ -1,0 +1,4 @@
+.DS_Store
+.playwright-mcp/
+# Original recordings – the page uses the MP4 versions
+video-tutorials/*.mkv
